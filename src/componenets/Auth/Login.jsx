@@ -17,19 +17,19 @@ function Login() {
   }
 
   function SignOut() {
-    signOut(auth,provider)
+    signOut(auth)
     .then(result => {
       setUserData(false);
     })
   }
 
   useEffect(() => {
-    auth.onAuthStateChanged(user => {
+    return auth.onAuthStateChanged(user => {
       if (user) {
         setUserData(user);
       }
     })
-  }, [userData])
+  }, [])
   
   if (userData) {
     return(

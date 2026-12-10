@@ -1,0 +1,29 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true",
+        ".validate": "newData.hasChildren(['lastPlace', 'lastId']) && newData.child('lastPlace').val() === now && (!data.exists() || newData.child('lastPlace').val() >= data.child('lastPlace').val() + 5000) && newData.child('lastId').isNumber() && newData.child('lastId').val() >= 0 && newData.child('lastId').val() < 6400",
+        "lastPlace": { ".validate": "newData.isNumber()" },
+        "lastId": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    },
+    "6400_board": {
+      ".read": "auth != null",
+      "$id": {
+        ".write": "auth != null && auth.token.email_verified === true && $id.matches(/^([0-9]|[1-9][0-9]{1,2}|[1-5][0-9]{3}|6[0-3][0-9]{2})$/)",
+        ".validate": "newData.hasChildren(['id', 'color']) && (newData.child('id').val() + '') === $id && (newData.child('color').val() === 'white' || newData.child('color').val().matches(/^#[0-9a-f]{6}$/)) && ((auth.uid === 'Mtmma7pFXpWJsFEeIAUbN22aZkB3' && newData.child('color').val() === 'white') || (newData.hasChildren(['lastModifierUID', 'lastModifierEmail', 'ts']) && newData.child('lastModifierUID').val() === auth.uid && newData.child('ts').val() === now && newData.parent().parent().child('users').child(auth.uid).child('lastId').val() === newData.child('id').val() && newData.parent().parent().child('users').child(auth.uid).child('lastPlace').val() === now))",
+        "id": { ".validate": "newData.isNumber()" },
+        "color": { ".validate": "newData.isString() && newData.val().length <= 7" },
+        "lastModifierUID": { ".validate": "newData.isString() && newData.val() === auth.uid" },
+        "lastModifierEmail": { ".validate": "newData.isString() && newData.val() === auth.token.email" },
+        "ts": { ".validate": "newData.isNumber()" },
+        "lastModifier": { ".validate": "newData.isString() && newData.val().length <= 128" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

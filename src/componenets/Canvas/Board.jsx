@@ -1,7 +1,7 @@
 /* eslint-disable no-unused-vars */
 /* eslint-disable array-callback-return */
 import { useEffect,useState } from 'react';
-import { ref, onValue } from 'firebase/database';
+import { ref, onValue, update, serverTimestamp } from 'firebase/database';
 import { WriteData } from '../../utils/fb_funcs';
 import realtime from '../../config/fb_config';
 import { colors } from '../../utils/palette';
@@ -29,22 +29,21 @@ function Board({userData}) {
         }
     }
 
-    function CanvasListener() {
-        const dbRef = ref(realtime, "6400_board")
-        onValue(dbRef, (snapshot) => {
-            const data = Object.values(snapshot.val())
-            setColorMap(data)
-            setLoading(false) 
-        });
-    }
-
     function updateSquare(id, color){
-        WriteData(realtime,`6400_board/${id}`,{
-            id: id,
-            color: color,
-            lastModifierEmail: userData.email,
-            lastModifierUID: userData.uid,
-        })
+        // one atomic update: the square and the user's cooldown record
+        update(ref(realtime), {
+            [`6400_board/${id}`]: {
+                id,
+                color,
+                lastModifierEmail: userData.email,
+                lastModifierUID: userData.uid,
+                ts: serverTimestamp(),
+            },
+            [`users/${userData.uid}`]: {
+                lastId: id,
+                lastPlace: serverTimestamp(),
+            },
+        }).catch(() => {}) // rejected by rules (cooldown etc.)
     }
 
     function SquareColorize(color) {
@@ -54,8 +53,12 @@ function Board({userData}) {
     }
 
     useEffect(() => {
-        CanvasListener()
-    }, [loading])
+        // onValue returns an unsubscribe function
+        return onValue(ref(realtime, "6400_board"), (snapshot) => {
+            setColorMap(Object.values(snapshot.val() ?? {}))
+            setLoading(false)
+        })
+    }, [])
 
     
     if (loading) {
