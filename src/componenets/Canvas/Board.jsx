@@ -35,7 +35,6 @@ function Board({userData}) {
             [`6400_board/${id}`]: {
                 id,
                 color,
-                lastModifierEmail: userData.email,
                 lastModifierUID: userData.uid,
                 ts: serverTimestamp(),
             },
